@@ -33,7 +33,8 @@ import com.vetclinic.app.ui.theme.VetColors
 fun RegisterOwnerScreen(
     onBack: () -> Unit = {},
     onRegister: (name: String, email: String, phone: String, password: String) -> Unit = { _, _, _, _ -> },
-    onSignIn: () -> Unit = {}
+    onSignIn: () -> Unit = {},
+    externalError: String? = null,
 ) {
     var fullName by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
@@ -145,7 +146,7 @@ fun RegisterOwnerScreen(
                 )
             }
 
-            errorMessage?.let { message ->
+            (errorMessage ?: externalError)?.let { message ->
                 Spacer(Modifier.height(8.dp))
                 Text(message, color = VetColors.AccentSoft, fontSize = 13.sp)
             }
