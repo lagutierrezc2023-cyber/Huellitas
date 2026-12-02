@@ -1,4 +1,6 @@
-package com.vetclinic.app.ui.screens.auth
+package com.example.huellitas.Screens.Auth
+
+|package com.vetclinic.app.ui.screens.auth
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
