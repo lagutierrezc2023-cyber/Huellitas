@@ -15,7 +15,18 @@ class ViewModelFactory(private val container: AppContainer) : ViewModelProvider.
     override fun <T : ViewModel> create(modelClass: Class<T>): T = when {
         modelClass.isAssignableFrom(PetViewModel::class.java) ->
             PetViewModel(container.petRepository) as T
+        modelClass.isAssignableFrom(MedicalRecordViewModel::class.java) ->
+            MedicalRecordViewModel(container.medicalRecordRepository) as T
 
+        modelClass.isAssignableFrom(VaccinationViewModel::class.java) ->
+            VaccinationViewModel(container.vaccinationRepository) as T
+
+        modelClass.isAssignableFrom(DashboardViewModel::class.java) ->
+            DashboardViewModel(
+                container.petRepository,
+                container.medicalRecordRepository,
+                container.vaccinationRepository
+            ) as T
         else -> throw IllegalArgumentException("ViewModel desconocido: ${modelClass.name}")
     }
 }

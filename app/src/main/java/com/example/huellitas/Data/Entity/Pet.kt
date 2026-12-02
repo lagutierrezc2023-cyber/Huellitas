@@ -21,10 +21,10 @@ data class Pet(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val ownerId: Long,
     val name: String,
-    val species: String,              // "Dog", "Cat", "Bird", "Other"
+    val species: String,
     val breed: String = "",
     val ageYears: Int,
-    val sex: String,                  // "Male", "Female"
+    val sex: String,
     val weightKg: Double? = null,
     val color: String = "",
     val microchip: String = "",
