@@ -26,7 +26,7 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 
-// Modelo temporal para la vista
+
 private data class BookingDay(val weekday: String, val number: String, val full: String)
 
 private val bookingReasons = listOf(
@@ -37,9 +37,6 @@ private val bookingTimes = listOf(
     "09:00 AM", "09:30 AM", "10:00 AM", "10:30 AM", "11:00 AM", "11:30 AM",
     "02:00 PM", "02:30 PM", "03:00 PM", "03:30 PM", "04:00 PM", "04:30 PM"
 )
-
-// Horarios ya ocupados (solo para mostrar el estado deshabilitado)
-private val takenTimes = setOf("09:30 AM", "11:00 AM", "03:00 PM")
 
 private fun nextBookingDays(count: Int = 7): List<BookingDay> {
     val weekdayFormat = SimpleDateFormat("EEE", Locale.ENGLISH)
@@ -57,8 +54,11 @@ private fun nextBookingDays(count: Int = 7): List<BookingDay> {
 @Composable
 fun BookAppointmentScreen(
     pets: List<String> = listOf("Charlie", "Luna"),
+    takenTimes: Set<String> = emptySet(),
+    errorMessage: String? = null,
+    onDateSelected: (date: String) -> Unit = {},
     onBack: () -> Unit = {},
-    onConfirm: (pet: String, reason: String, date: String, time: String) -> Unit = { _, _, _, _ -> }
+    onConfirm: (pet: String, reason: String, date: String, time: String, notes: String) -> Unit = { _, _, _, _, _ -> }
 ) {
     val days = remember { nextBookingDays() }
 
@@ -141,7 +141,11 @@ fun BookAppointmentScreen(
                         .width(62.dp)
                         .clip(RoundedCornerShape(14.dp))
                         .background(if (selected) VetColors.Accent else VetColors.Surface)
-                        .clickable { selectedDay = index }
+                        .clickable {
+                            selectedDay = index
+                            selectedTime = null // al cambiar de día se vuelve a elegir la hora
+                            onDateSelected(day.full)
+                        }
                         .padding(vertical = 12.dp)
                 ) {
                     Text(
@@ -189,6 +193,10 @@ fun BookAppointmentScreen(
             )
         }
 
+        if (errorMessage != null) {
+            Text(errorMessage, color = VetColors.AccentSoft, fontSize = 13.sp)
+        }
+
         PrimaryButton(
             text = "Confirm appointment",
             onClick = {
@@ -211,7 +219,7 @@ fun BookAppointmentScreen(
             confirmButton = {
                 TextButton(onClick = {
                     showConfirmation = false
-                    onConfirm(selectedPet!!, selectedReason!!, day.full, selectedTime!!)
+                    onConfirm(selectedPet!!, selectedReason!!, day.full, selectedTime!!, notes)
                 }) {
                     Text("Done", color = VetColors.Mint, fontWeight = FontWeight.Bold)
                 }

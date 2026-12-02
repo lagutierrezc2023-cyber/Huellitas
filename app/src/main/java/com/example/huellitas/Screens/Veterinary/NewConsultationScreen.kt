@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.sp
 import com.vetclinic.app.ui.components.*
 import com.vetclinic.app.ui.theme.VetColors
 
-// Datos que se envían al guardar (luego se mapean a la entidad de Room)
+
 data class ConsultationForm(
     val reason: String,
     val weightKg: String,
@@ -86,7 +86,7 @@ fun NewConsultationScreen(
             Text(date, color = VetColors.TextSecondary, fontSize = 12.sp)
         }
 
-        // Motivo (desplegable)
+
         Column {
             Text("Reason for visit", color = VetColors.TextLabel, fontSize = 13.sp)
             Spacer(Modifier.height(8.dp))
@@ -122,7 +122,7 @@ fun NewConsultationScreen(
             }
         }
 
-        // Peso y temperatura
+
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             VetTextField(
                 value = weight,
@@ -160,7 +160,7 @@ fun NewConsultationScreen(
             minHeight = 96.dp
         )
 
-        // Control de seguimiento
+
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier

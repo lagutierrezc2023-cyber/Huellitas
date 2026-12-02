@@ -24,15 +24,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.vetclinic.app.data.entity.Notification
 import com.vetclinic.app.ui.components.ScreenHeader
 import com.vetclinic.app.ui.components.SectionLabel
 import com.vetclinic.app.ui.theme.VetColors
+import java.util.Calendar
 
-// Modelo temporal para la vista (luego se reemplaza por la entidad de Room)
+
 private enum class NotificationKind { APPOINTMENT, VACCINE, REMINDER, GENERAL }
 
 private data class NotificationItem(
-    val id: Int,
+    val id: Long,
     val kind: NotificationKind,
     val title: String,
     val message: String,
@@ -41,21 +43,54 @@ private data class NotificationItem(
     val read: Boolean = false
 )
 
-private val sampleNotifications = listOf(
-    NotificationItem(1, NotificationKind.APPOINTMENT, "Appointment confirmed", "Charlie — General checkup on Mar 15 at 10:00 AM.", "10 min ago", true),
-    NotificationItem(2, NotificationKind.VACCINE, "Vaccine due soon", "Luna's rabies vaccine is due in 5 days.", "2 h ago", true),
-    NotificationItem(3, NotificationKind.REMINDER, "Appointment reminder", "Tomorrow at 10:00 AM you have a visit for Charlie.", "5 h ago", true, read = true),
-    NotificationItem(4, NotificationKind.VACCINE, "Parvovirus booster pending", "Charlie needs his parvovirus booster.", "Yesterday", false),
-    NotificationItem(5, NotificationKind.GENERAL, "Welcome to Huellitas", "Add your pets to start tracking their health.", "2 days ago", false, read = true),
-    NotificationItem(6, NotificationKind.APPOINTMENT, "Appointment completed", "Luna's checkup was registered by Dr. Martínez.", "3 days ago", false, read = true)
-)
+
+private fun timeAgo(createdAt: Long): String {
+    val minutes = (System.currentTimeMillis() - createdAt) / 60000
+    return when {
+        minutes < 1 -> "Just now"
+        minutes < 60 -> "$minutes min ago"
+        minutes < 60 * 24 -> "${minutes / 60} h ago"
+        minutes < 60 * 48 -> "Yesterday"
+        else -> "${minutes / (60 * 24)} days ago"
+    }
+}
+
+private fun startOfToday(): Long {
+    val cal = Calendar.getInstance()
+    cal.set(Calendar.HOUR_OF_DAY, 0)
+    cal.set(Calendar.MINUTE, 0)
+    cal.set(Calendar.SECOND, 0)
+    cal.set(Calendar.MILLISECOND, 0)
+    return cal.timeInMillis
+}
+
+private fun Notification.toItem(): NotificationItem {
+    val itemKind = when (kind) {
+        "APPOINTMENT" -> NotificationKind.APPOINTMENT
+        "VACCINE" -> NotificationKind.VACCINE
+        "REMINDER" -> NotificationKind.REMINDER
+        else -> NotificationKind.GENERAL
+    }
+    return NotificationItem(
+        id = id,
+        kind = itemKind,
+        title = title,
+        message = message,
+        time = timeAgo(createdAt),
+        isToday = createdAt >= startOfToday(),
+        read = isRead
+    )
+}
 
 @Composable
 fun NotificationsScreen(
+    notifications: List<Notification> = emptyList(),
+    onMarkRead: (Long) -> Unit = {},
+    onMarkAllRead: () -> Unit = {},
     onBack: () -> Unit = {}
 ) {
-    val notifications = remember { mutableStateListOf<NotificationItem>().apply { addAll(sampleNotifications) } }
-    val unread = notifications.count { !it.read }
+    val items = notifications.map { it.toItem() }
+    val unread = items.count { !it.read }
 
     LazyColumn(
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -70,9 +105,7 @@ fun NotificationsScreen(
                 onBack = onBack,
                 trailing = {
                     if (unread > 0) {
-                        TextButton(onClick = {
-                            for (i in notifications.indices) notifications[i] = notifications[i].copy(read = true)
-                        }) {
+                        TextButton(onClick = onMarkAllRead) {
                             Text("Mark all read", color = VetColors.Mint, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                         }
                     }
@@ -88,7 +121,7 @@ fun NotificationsScreen(
             )
         }
 
-        if (notifications.isEmpty()) {
+        if (items.isEmpty()) {
             item {
                 Text(
                     "No notifications yet",
@@ -101,16 +134,13 @@ fun NotificationsScreen(
         }
 
         listOf(true, false).forEach { today ->
-            val group = notifications.filter { it.isToday == today }
+            val group = items.filter { it.isToday == today }
             if (group.isNotEmpty()) {
                 item(key = "label_$today") {
                     Box(Modifier.padding(top = 6.dp)) { SectionLabel(if (today) "Today" else "Earlier") }
                 }
                 items(group, key = { it.id }) { notification ->
-                    NotificationCard(notification) {
-                        val index = notifications.indexOfFirst { it.id == notification.id }
-                        if (index >= 0) notifications[index] = notifications[index].copy(read = true)
-                    }
+                    NotificationCard(notification) { onMarkRead(notification.id) }
                 }
             }
         }
