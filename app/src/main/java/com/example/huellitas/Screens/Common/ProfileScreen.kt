@@ -30,7 +30,7 @@ import androidx.compose.ui.unit.sp
 import com.vetclinic.app.ui.components.*
 import com.vetclinic.app.ui.theme.VetColors
 
-
+// Modelo temporal para las filas de información
 private data class ProfileInfo(val icon: ImageVector, val label: String, val value: String)
 
 @Composable

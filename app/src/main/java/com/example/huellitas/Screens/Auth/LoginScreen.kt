@@ -69,7 +69,7 @@ fun LoginScreen(
         Text("Sign in to continue", color = VetColors.TextSecondary, fontSize = 15.sp)
         Spacer(Modifier.height(36.dp))
 
-
+        // Tarjeta del formulario
         Column(
             modifier = Modifier
                 .fillMaxWidth()

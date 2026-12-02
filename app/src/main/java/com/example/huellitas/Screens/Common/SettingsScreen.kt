@@ -49,7 +49,7 @@ fun SettingsScreen(
     ) {
         ScreenHeader(title = "Settings", onBack = onBack)
 
-
+        // Tarjeta de perfil
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier

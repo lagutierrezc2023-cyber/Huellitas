@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.sp
 import com.vetclinic.app.ui.components.*
 import com.vetclinic.app.ui.theme.VetColors
 
-
+// Modelo temporal para la vista (luego se reemplaza por la entidad de Room)
 private data class PetProfileDetail(
     val species: String,
     val breed: String,

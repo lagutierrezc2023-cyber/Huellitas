@@ -31,16 +31,15 @@ import com.vetclinic.app.ui.theme.VetColors
 @Composable
 fun AppointmentDetailScreen(
     petName: String = "Charlie",
-    petBreed: String = "",
+    petBreed: String = "Golden Retriever",
     ownerName: String = "Sarah Johnson",
-    ownerPhone: String = "",
+    ownerPhone: String = "+57 300 123 4567",
     date: String = "Nov 05, 2026",
     time: String = "10:00 AM",
     reason: String = "General checkup",
     status: String = "Confirmed",
-    notes: String = "",
+    notes: String = "Owner reports mild itching and reduced appetite for the last two days.",
     onBack: () -> Unit = {},
-    onConfirm: (() -> Unit)? = null,
     onViewOwner: () -> Unit = {},
     onStartConsultation: (petName: String, petBreed: String, ownerName: String) -> Unit = { _, _, _ -> },
     onCancel: () -> Unit = {}
@@ -71,9 +70,7 @@ fun AppointmentDetailScreen(
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(petName, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
-                if (petBreed.isNotBlank()) {
-                    Text(petBreed, color = VetColors.TextSecondary, fontSize = 13.sp)
-                }
+                Text(petBreed, color = VetColors.TextSecondary, fontSize = 13.sp)
             }
         }
 
@@ -99,15 +96,13 @@ fun AppointmentDetailScreen(
                 .background(VetColors.Surface)
         ) {
             AppointmentInfoRow(Icons.Filled.Person, "Name", ownerName, onClick = onViewOwner)
-            if (ownerPhone.isNotBlank()) {
-                HorizontalDivider(color = VetColors.Divider)
-                AppointmentInfoRow(Icons.Filled.Phone, "Phone", ownerPhone)
-            }
+            HorizontalDivider(color = VetColors.Divider)
+            AppointmentInfoRow(Icons.Filled.Phone, "Phone", ownerPhone)
         }
 
         SectionLabel("Notes")
         Text(
-            text = notes.ifBlank { "No notes" },
+            text = notes,
             color = Color.White,
             fontSize = 14.sp,
             lineHeight = 20.sp,
@@ -120,30 +115,21 @@ fun AppointmentDetailScreen(
 
         Spacer(Modifier.height(4.dp))
 
-        // El veterinario primero confirma la cita y después inicia la consulta
-        if (status == "Pending" && onConfirm != null) {
-            PrimaryButton(text = "Confirm appointment", onClick = onConfirm)
-        }
+        PrimaryButton(
+            text = "Start consultation",
+            onClick = { onStartConsultation(petName, petBreed, ownerName) }
+        )
 
-        if (status == "Confirmed") {
-            PrimaryButton(
-                text = "Start consultation",
-                onClick = { onStartConsultation(petName, petBreed, ownerName) }
-            )
-        }
-
-        if (status == "Pending" || status == "Confirmed") {
-            OutlinedButton(
-                onClick = onCancel,
-                shape = RoundedCornerShape(14.dp),
-                border = BorderStroke(1.5.dp, VetColors.AccentSoft),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = VetColors.AccentSoft),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(52.dp)
-            ) {
-                Text("Cancel appointment", fontSize = 16.sp, fontWeight = FontWeight.Bold)
-            }
+        OutlinedButton(
+            onClick = onCancel,
+            shape = RoundedCornerShape(14.dp),
+            border = BorderStroke(1.5.dp, VetColors.AccentSoft),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = VetColors.AccentSoft),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(52.dp)
+        ) {
+            Text("Cancel appointment", fontSize = 16.sp, fontWeight = FontWeight.Bold)
         }
     }
 }

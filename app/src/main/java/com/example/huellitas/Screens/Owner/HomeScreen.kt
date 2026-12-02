@@ -27,7 +27,7 @@ import androidx.compose.ui.unit.sp
 import com.vetclinic.app.ui.components.*
 import com.vetclinic.app.ui.theme.VetColors
 
-
+// Datos de ejemplo
 private data class Reminder(val text: String, val tag: String)
 
 private val samplePets = listOf("Charlie", "Luna")

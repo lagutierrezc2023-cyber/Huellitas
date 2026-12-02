@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vetclinic.app.ui.theme.VetColors
 
-
+/*  Encabezado con botón de volver */
 
 @Composable
 fun BackButton(onClick: () -> Unit) {
@@ -81,7 +81,7 @@ fun SectionLabel(text: String) {
     )
 }
 
-
+/*  Avatares */
 
 @Composable
 fun PetAvatar(
@@ -113,7 +113,7 @@ fun InitialsAvatar(initials: String, size: Dp = 44.dp, background: Color = VetCo
     }
 }
 
-
+/*  Campos de texto  */
 
 @Composable
 fun vetTextFieldColors() = OutlinedTextFieldDefaults.colors(
@@ -169,7 +169,7 @@ fun VetTextField(
     }
 }
 
-
+/*  Botones  */
 
 @Composable
 fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
@@ -185,7 +185,7 @@ fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifi
     }
 }
 
-
+/*  Etiqueta de estado  */
 
 @Composable
 fun StatusTag(text: String, positive: Boolean) {
@@ -201,7 +201,7 @@ fun StatusTag(text: String, positive: Boolean) {
     )
 }
 
-
+/*  Barra de navegación inferior */
 
 data class BottomNavItem(val label: String, val icon: ImageVector)
 
