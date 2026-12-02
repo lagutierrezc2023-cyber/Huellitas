@@ -34,8 +34,10 @@ import com.vetclinic.app.ui.theme.VetColors
 fun LoginScreen(
     onLogin: (email: String, password: String) -> Unit = { _, _ -> },
     onForgotPassword: () -> Unit = {},
-    onRegister: () -> Unit = {}
+    onRegister: () -> Unit = {},
+    errorMessage: String? = null
 ) {
+
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var showPassword by remember { mutableStateOf(false) }
@@ -101,6 +103,9 @@ fun LoginScreen(
             )
             Spacer(Modifier.height(24.dp))
             PrimaryButton(text = "Sign in", onClick = { onLogin(email, password) })
+            if (errorMessage != null) {
+                Text(errorMessage, color = VetColors.AccentSoft, fontSize = 13.sp)
+            }
             Spacer(Modifier.height(16.dp))
             Text(
                 text = "Forgot your password?",

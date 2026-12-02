@@ -21,44 +21,22 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.huellitas.data.entity.Appointment
+import com.example.huellitas.data.entity.isUpcoming
 import com.vetclinic.app.ui.components.*
 import com.vetclinic.app.ui.theme.VetColors
 
-// Modelo prueba para la vista
-data class OwnerAppointment(
-    val id: Int,
-    val pet: String,
-    val reason: String,
-    val date: String,
-    val time: String,
-    val vet: String,
-    val status: String // "Confirmed", "Pending", "Completed", "Cancelled"
-)
-
-private val sampleOwnerAppointments = listOf(
-    OwnerAppointment(1, "Charlie", "General checkup", "Nov 05, 2026", "10:00 AM", "Dr. Martínez", "Confirmed"),
-    OwnerAppointment(2, "Luna", "Vaccination", "Nov 12, 2026", "03:30 PM", "Dr. Rojas", "Pending"),
-    OwnerAppointment(3, "Charlie", "Skin allergy", "Oct 14, 2026", "09:00 AM", "Dr. Martínez", "Completed"),
-    OwnerAppointment(4, "Luna", "Follow-up", "Oct 02, 2026", "11:30 AM", "Dr. Rojas", "Completed"),
-    OwnerAppointment(5, "Rocky", "Grooming", "Sep 20, 2026", "02:00 PM", "Dr. Rojas", "Cancelled")
-)
-
 private val tabs = listOf("Upcoming", "Past")
-
-private fun OwnerAppointment.isUpcoming() = status == "Confirmed" || status == "Pending"
 
 @Composable
 fun MyAppointmentsScreen(
-    initialAppointments: List<OwnerAppointment> = sampleOwnerAppointments,
+    appointments: List<Appointment> = emptyList(),
     onBookAppointment: () -> Unit = {},
-    onCancelAppointment: (OwnerAppointment) -> Unit = {},
+    onCancelAppointment: (Appointment) -> Unit = {},
     onNavigate: (Int) -> Unit = {}
 ) {
-    val appointments = remember {
-        mutableStateListOf<OwnerAppointment>().apply { addAll(initialAppointments) }
-    }
     var selectedTab by remember { mutableIntStateOf(0) }
-    var appointmentToCancel by remember { mutableStateOf<OwnerAppointment?>(null) }
+    var appointmentToCancel by remember { mutableStateOf<Appointment?>(null) }
 
     val shown = appointments.filter { if (selectedTab == 0) it.isUpcoming() else !it.isUpcoming() }
     val upcomingCount = appointments.count { it.isUpcoming() }
@@ -144,11 +122,9 @@ fun MyAppointmentsScreen(
             titleContentColor = Color.White,
             textContentColor = VetColors.TextLabel,
             title = { Text("Cancel appointment?", fontWeight = FontWeight.ExtraBold) },
-            text = { Text("${target.pet} · ${target.reason}\n${target.date} at ${target.time}") },
+            text = { Text("${target.petName} · ${target.reason}\n${target.date} at ${target.time}") },
             confirmButton = {
                 TextButton(onClick = {
-                    val index = appointments.indexOfFirst { it.id == target.id }
-                    if (index >= 0) appointments[index] = target.copy(status = "Cancelled")
                     onCancelAppointment(target)
                     appointmentToCancel = null
                 }) {
@@ -165,7 +141,7 @@ fun MyAppointmentsScreen(
 }
 
 @Composable
-private fun AppointmentCard(appointment: OwnerAppointment, onCancel: () -> Unit) {
+private fun AppointmentCard(appointment: Appointment, onCancel: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -177,7 +153,7 @@ private fun AppointmentCard(appointment: OwnerAppointment, onCancel: () -> Unit)
             PetAvatar(size = 48.dp)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(appointment.pet, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+                Text(appointment.petName, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
                 Text(appointment.reason, color = VetColors.TextSecondary, fontSize = 13.sp)
             }
             StatusTag(text = appointment.status, positive = appointment.status in listOf("Confirmed", "Completed"))
@@ -196,7 +172,7 @@ private fun AppointmentCard(appointment: OwnerAppointment, onCancel: () -> Unit)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Filled.MedicalServices, contentDescription = null, tint = VetColors.Mint, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
-            Text(appointment.vet, color = VetColors.TextLabel, fontSize = 13.sp)
+            Text(appointment.vetName, color = VetColors.TextLabel, fontSize = 13.sp)
         }
 
         if (appointment.isUpcoming()) {

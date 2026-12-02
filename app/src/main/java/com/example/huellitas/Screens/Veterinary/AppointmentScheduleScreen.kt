@@ -22,67 +22,46 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.huellitas.data.entity.Appointment
+import com.example.huellitas.data.entity.minutesOfDay
 import com.vetclinic.app.ui.components.*
 import com.vetclinic.app.ui.theme.VetColors
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 
-// Modelos temporales para la vista (luego se reemplazan por entidades de Room)
-data class ScheduleItem(
-    val time: String,
-    val pet: String,
-    val owner: String,
-    val reason: String,
-    val confirmed: Boolean
-)
-
-private data class ScheduleDay(val weekday: String, val number: String, val full: String)
-
-// Citas de ejemplo por día
-private val sampleSchedule: Map<Int, List<ScheduleItem>> = mapOf(
-    0 to listOf(
-        ScheduleItem("09:00 AM", "Charlie", "Sarah Johnson", "General checkup", true),
-        ScheduleItem("10:30 AM", "Luna", "Sarah Johnson", "Vaccination", true),
-        ScheduleItem("11:30 AM", "Max", "Carlos Ruiz", "Skin allergy", false),
-        ScheduleItem("02:00 PM", "Bella", "Ana Torres", "Follow-up", true)
-    ),
-    1 to listOf(
-        ScheduleItem("09:30 AM", "Kiwi", "Diego Mora", "General checkup", true),
-        ScheduleItem("03:00 PM", "Rocky", "Sarah Johnson", "Grooming", false)
-    ),
-    3 to listOf(
-        ScheduleItem("10:00 AM", "Max", "Carlos Ruiz", "Follow-up", true),
-        ScheduleItem("11:00 AM", "Bella", "Ana Torres", "Vaccination", true),
-        ScheduleItem("04:00 PM", "Charlie", "Sarah Johnson", "Emergency", false)
-    ),
-    4 to listOf(
-        ScheduleItem("09:00 AM", "Luna", "Sarah Johnson", "General checkup", true)
-    )
-)
+// "key" tiene el mismo formato que la fecha guardada en la cita (ej: Nov 05, 2026)
+private data class ScheduleDay(val weekday: String, val number: String, val full: String, val key: String)
 
 private fun nextScheduleDays(count: Int = 7): List<ScheduleDay> {
     val weekdayFormat = SimpleDateFormat("EEE", Locale.ENGLISH)
     val numberFormat = SimpleDateFormat("dd", Locale.ENGLISH)
     val fullFormat = SimpleDateFormat("EEEE, MMM dd", Locale.ENGLISH)
+    val keyFormat = SimpleDateFormat("MMM dd, yyyy", Locale.ENGLISH)
     val calendar = Calendar.getInstance()
     return List(count) { index ->
         calendar.timeInMillis = System.currentTimeMillis()
         calendar.add(Calendar.DAY_OF_YEAR, index)
         val date = calendar.time
-        ScheduleDay(weekdayFormat.format(date), numberFormat.format(date), fullFormat.format(date))
+        ScheduleDay(weekdayFormat.format(date), numberFormat.format(date), fullFormat.format(date), keyFormat.format(date))
     }
 }
 
 @Composable
 fun AppointmentScheduleScreen(
-    schedule: Map<Int, List<ScheduleItem>> = sampleSchedule,
-    onAppointmentClick: (ScheduleItem) -> Unit = {},
+    appointments: List<Appointment> = emptyList(),
+    onAppointmentClick: (Appointment) -> Unit = {},
     onNavigate: (Int) -> Unit = {}
 ) {
     val days = remember { nextScheduleDays() }
     var selectedDay by remember { mutableIntStateOf(0) }
-    val dayItems = schedule[selectedDay].orEmpty()
+
+    // Citas de un día (sin las canceladas), ordenadas por hora
+    fun visitsOf(day: ScheduleDay) = appointments
+        .filter { it.date == day.key && it.status != "Cancelled" }
+        .sortedBy { it.minutesOfDay() }
+
+    val dayItems = visitsOf(days[selectedDay])
 
     Scaffold(
         containerColor = VetColors.Background,
@@ -110,7 +89,7 @@ fun AppointmentScheduleScreen(
                 ) {
                     days.forEachIndexed { index, day ->
                         val selected = index == selectedDay
-                        val hasVisits = !schedule[index].isNullOrEmpty()
+                        val hasVisits = visitsOf(day).isNotEmpty()
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             modifier = Modifier
@@ -170,7 +149,7 @@ fun AppointmentScheduleScreen(
 }
 
 @Composable
-private fun ScheduleCard(item: ScheduleItem, onClick: () -> Unit) {
+private fun ScheduleCard(item: Appointment, onClick: () -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
@@ -188,15 +167,15 @@ private fun ScheduleCard(item: ScheduleItem, onClick: () -> Unit) {
             modifier = Modifier
                 .width(2.dp)
                 .height(40.dp)
-                .background(if (item.confirmed) VetColors.Mint else VetColors.Warning)
+                .background(if (item.status == "Pending") VetColors.Warning else VetColors.Mint)
         )
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(item.pet, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-            Text("${item.reason} · ${item.owner}", color = VetColors.TextSecondary, fontSize = 12.sp, maxLines = 1)
+            Text(item.petName, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            Text("${item.reason} · ${item.ownerName}", color = VetColors.TextSecondary, fontSize = 12.sp, maxLines = 1)
         }
         Spacer(Modifier.width(8.dp))
-        StatusTag(text = if (item.confirmed) "Confirmed" else "Pending", positive = item.confirmed)
+        StatusTag(text = item.status, positive = item.status != "Pending")
         Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = VetColors.TextSecondary)
     }
 }

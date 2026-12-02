@@ -36,19 +36,12 @@ import java.util.Locale
 
 private data class DashboardStat(val label: String, val value: String, val icon: ImageVector)
 
-private data class DashboardAppointment(
+data class DashboardAppointment(
     val time: String,
     val pet: String,
     val owner: String,
     val reason: String,
     val confirmed: Boolean
-)
-
-private val sampleStats = listOf(
-    DashboardStat("Today's visits", "5", Icons.Filled.CalendarMonth),
-    DashboardStat("Patients", "128", Icons.Filled.Pets),
-    DashboardStat("Pending vaccines", "12", Icons.Filled.Vaccines),
-    DashboardStat("Owners", "87", Icons.Filled.Groups)
 )
 
 private val sampleTodayAppointments = listOf(
@@ -61,6 +54,11 @@ private val sampleTodayAppointments = listOf(
 @Composable
 fun DashboardScreen(
     vetName: String = "Dr. Laura Martínez",
+    todayVisits: Int = 5,
+    patients: Int = 128,
+    pendingVaccines: Int = 12,
+    owners: Int = 87,
+    todayAppointments: List<DashboardAppointment> = sampleTodayAppointments,
     onNotificationsClick: () -> Unit = {},
     onAppointmentClick: () -> Unit = {},
     onRegisterPet: () -> Unit = {},
@@ -69,6 +67,12 @@ fun DashboardScreen(
     onNavigate: (Int) -> Unit = {}
 ) {
     val today = remember { SimpleDateFormat("EEEE, MMM dd", Locale.ENGLISH).format(Date()) }
+    val stats = listOf(
+        DashboardStat("Today's visits", todayVisits.toString(), Icons.Filled.CalendarMonth),
+        DashboardStat("Patients", patients.toString(), Icons.Filled.Pets),
+        DashboardStat("Pending vaccines", pendingVaccines.toString(), Icons.Filled.Vaccines),
+        DashboardStat("Owners", owners.toString(), Icons.Filled.Groups)
+    )
     val initials = vetName
         .removePrefix("Dr. ")
         .split(" ")
@@ -108,7 +112,7 @@ fun DashboardScreen(
             }
 
             // Estadísticas
-            sampleStats.chunked(2).forEach { row ->
+            stats.chunked(2).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     row.forEach { stat -> StatCard(stat, Modifier.weight(1f)) }
                 }
@@ -124,7 +128,10 @@ fun DashboardScreen(
 
             // Agenda del día
             SectionTitle("Today's schedule", Modifier.padding(top = 6.dp))
-            sampleTodayAppointments.forEach { appointment ->
+            if (todayAppointments.isEmpty()) {
+                Text("No appointments today", color = VetColors.TextSecondary, fontSize = 14.sp)
+            }
+            todayAppointments.forEach { appointment ->
                 ScheduleRow(appointment, onClick = onAppointmentClick)
             }
         }
