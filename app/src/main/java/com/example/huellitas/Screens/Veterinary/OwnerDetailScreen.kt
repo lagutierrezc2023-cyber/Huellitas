@@ -26,9 +26,9 @@ import com.vetclinic.app.ui.components.*
 import com.vetclinic.app.ui.theme.VetColors
 
 
-private data class OwnerPetInfo(val name: String, val breed: String, val vaccinesUpToDate: Boolean)
+data class OwnerPetInfo(val name: String, val breed: String, val vaccinesUpToDate: Boolean)
 
-private data class OwnerDetailInfo(
+data class OwnerDetailInfo(
     val email: String,
     val phone: String,
     val address: String,
@@ -67,12 +67,13 @@ private val sampleOwnerDetails = mapOf(
 @Composable
 fun OwnerDetailScreen(
     ownerName: String = "Sarah Johnson",
+    detail: OwnerDetailInfo? = null, // datos reales desde la base de datos
     onBack: () -> Unit = {},
     onPetClick: (petName: String, petBreed: String) -> Unit = { _, _ -> },
     onCall: () -> Unit = {}
 ) {
-    val owner = sampleOwnerDetails[ownerName]
-        ?: OwnerDetailInfo("—", "—", "—", "—", 0, emptyList())
+    val owner = detail ?: sampleOwnerDetails[ownerName]
+    ?: OwnerDetailInfo("—", "—", "—", "—", 0, emptyList())
     val initials = ownerName
         .split(" ")
         .filter { it.isNotBlank() }

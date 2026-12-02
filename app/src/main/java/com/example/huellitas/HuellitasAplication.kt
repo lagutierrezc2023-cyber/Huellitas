@@ -37,7 +37,7 @@ class AppContainer(context: Context) {
     val session = SessionManager(context)
 
     val authRepository = AuthRepository(db.userDao(), session)
-    val ownerRepository = OwnerRepository(db.userDao())
+    val ownerRepository = OwnerRepository(db.userDao(), db.petDao())
     val petRepository = PetRepository(db.petDao(), db.userDao(), session)
     val appointmentRepository = AppointmentRepository(db.appointmentDao())
     val medicalRecordRepository = MedicalRecordRepository(

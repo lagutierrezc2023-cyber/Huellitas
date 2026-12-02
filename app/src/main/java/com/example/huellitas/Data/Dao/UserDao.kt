@@ -10,6 +10,9 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface UserDao {
+    // cambiar contraseña (recuperar contraseña y ajustes)
+    @Query("UPDATE users SET passwordHash = :hash WHERE id = :id")
+    suspend fun updatePassword(id: Long, hash: String)
 
     @Insert
     suspend fun insert(user: UserEntity): Long
@@ -44,4 +47,17 @@ interface UserDao {
         """
     )
     fun observeOwners(): Flow<List<OwnerSummaryRow>>
+
+    // un dueño por nombre, con sus conteos (pantalla Owner detail)
+    @Query(
+        """
+        SELECT u.id, u.fullName, u.email, u.phone, u.address, u.createdAt,
+               (SELECT COUNT(*) FROM pets p WHERE p.ownerId = u.id) AS petsCount,
+               (SELECT COUNT(*) FROM appointments a WHERE a.ownerId = u.id AND a.status = 'Completed') AS visits
+        FROM users u
+        WHERE u.role = 'OWNER' AND u.fullName = :name
+        LIMIT 1
+        """
+    )
+    fun observeOwnerByName(name: String): Flow<OwnerSummaryRow?>
 }

@@ -7,6 +7,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
 
 object Routes {
+    const val CHANGE_PASSWORD = "change_password"
     const val SPLASH = "splash"
     const val LOGIN = "login"
     const val FORGOT_PASSWORD = "forgot_password"
