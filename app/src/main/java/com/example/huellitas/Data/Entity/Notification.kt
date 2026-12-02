@@ -1,12 +1,9 @@
-package com.vetclinic.app.data.entity
+package com.example.huellitas.data.entity
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
-/**
- * Tabla de notificaciones.
- * kind puede ser: "APPOINTMENT", "VACCINE", "REMINDER" o "GENERAL".
- */
+
 @Entity(tableName = "notifications")
 data class Notification(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,

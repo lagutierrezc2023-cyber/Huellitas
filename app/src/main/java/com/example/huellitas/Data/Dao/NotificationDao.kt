@@ -1,9 +1,9 @@
-package com.vetclinic.app.data.dao
+package com.example.huellitas.data.dao
 
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
-import com.vetclinic.app.data.entity.Notification
+import com.example.huellitas.data.entity.Notification
 import kotlinx.coroutines.flow.Flow
 
 @Dao

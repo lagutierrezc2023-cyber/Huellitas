@@ -19,11 +19,11 @@ object Routes {
     const val HOME = "home"
     const val MY_PETS = "my_pets"
     const val ADD_PET = "add_pet"
-    const val PET_PROFILE = "pet_profile/{petId}"
+    const val PET_PROFILE = "pet_profile/{petName}"
     const val BOOK_APPOINTMENT = "book_appointment"
     const val MY_APPOINTMENTS = "my_appointments"
-    const val MEDICAL_HISTORY = "medical_history/{petId}"
-    const val VACCINATION_HISTORY = "vaccination_history/{petId}"
+    const val MEDICAL_HISTORY = "medical_history?petName={petName}"
+    const val VACCINATION_HISTORY = "vaccination_history?petName={petName}"
 
     // veterinario
     const val DASHBOARD = "dashboard"
@@ -32,22 +32,22 @@ object Routes {
     const val OWNER_LIST = "owner_list"
     const val OWNER_DETAIL = "owner_detail?ownerName={ownerName}"
     const val APPOINTMENT_SCHEDULE = "appointment_schedule"
-    const val APPOINTMENT_DETAIL = "appointment_detail?appointmentId={appointmentId}"
-    const val NEW_CONSULTATION = "new_consultation/{petName}/{petBreed}/{ownerName}?petId={petId}&appointmentId={appointmentId}"
-    const val VACCINATION_RECORD = "vaccination_record?petId={petId}"
+    const val APPOINTMENT_DETAIL = "appointment_detail/{appointmentId}"
+    const val NEW_CONSULTATION = "new_consultation/{petName}/{petBreed}/{ownerName}"
+    const val VACCINATION_RECORD = "vaccination_record?petName={petName}&ownerName={ownerName}"
 
     fun profile(isVet: Boolean) = "profile?isVet=$isVet"
-    fun petProfile(petId: Long) = "pet_profile/$petId"
-    fun medicalHistory(petId: Long) = "medical_history/$petId"
-    fun vaccinationHistory(petId: Long) = "vaccination_history/$petId"
+    fun petProfile(petName: String) = "pet_profile/${Uri.encode(petName)}"
+    fun medicalHistory(petName: String) = "medical_history?petName=${Uri.encode(petName)}"
+    fun vaccinationHistory(petName: String) = "vaccination_history?petName=${Uri.encode(petName)}"
     fun ownerDetail(ownerName: String) = "owner_detail?ownerName=${Uri.encode(ownerName)}"
-    fun appointmentDetail(id: Long) = "appointment_detail?appointmentId=$id"
-    fun vaccinationRecord(petId: Long) = "vaccination_record?petId=$petId"
+    fun appointmentDetail(id: Long) = "appointment_detail/$id"
+    fun vaccinationRecord(petName: String = "", ownerName: String = "") =
+        "vaccination_record?petName=${Uri.encode(petName)}&ownerName=${Uri.encode(ownerName)}"
 
-    fun newConsultation(petName: String, petBreed: String, ownerName: String, petId: Long = -1, appointmentId: Long = -1): String {
+    fun newConsultation(petName: String, petBreed: String, ownerName: String): String {
         val raza = if (petBreed.isBlank()) "-" else petBreed
-        return "new_consultation/${Uri.encode(petName)}/${Uri.encode(raza)}/${Uri.encode(ownerName)}" +
-                "?petId=$petId&appointmentId=$appointmentId"
+        return "new_consultation/${Uri.encode(petName)}/${Uri.encode(raza)}/${Uri.encode(ownerName)}"
     }
 }
 

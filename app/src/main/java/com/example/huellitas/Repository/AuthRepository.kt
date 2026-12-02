@@ -42,10 +42,10 @@ class AuthRepository(
         runCatching {
             val correo = email.trim().lowercase()
 
-            if (name.isBlank()) throw AppException("Name is required")
-            if (!ValidationUtils.isValidEmail(correo)) throw AppException("Enter a valid email")
-            if (!ValidationUtils.isValidPhone(phone)) throw AppException("Enter a valid phone")
-            if (!ValidationUtils.isValidPassword(password)) throw AppException("Password must have at least 6 characters")
+            ValidationUtils.validatePersonName(name)?.let { throw AppException(it) }
+            ValidationUtils.validateEmail(correo)?.let { throw AppException(it) }
+            ValidationUtils.validatePhone(phone)?.let { throw AppException(it) }
+            ValidationUtils.validatePassword(password)?.let { throw AppException(it) }
             if (userDao.findByEmail(correo) != null) throw AppException("That email is already registered")
 
             val user = UserEntity(

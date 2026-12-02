@@ -13,7 +13,6 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface PetDao {
 
-
     @Insert
     suspend fun insert(pet: Pet): Long
 
@@ -22,7 +21,6 @@ interface PetDao {
 
     @Delete
     suspend fun delete(pet: Pet)
-
 
     @Query("SELECT * FROM pets WHERE id = :id")
     suspend fun getById(id: Long): Pet?
@@ -36,7 +34,6 @@ interface PetDao {
     @Query("SELECT COUNT(*) FROM pets WHERE ownerId = :ownerId AND name = :name COLLATE NOCASE")
     suspend fun countByOwnerAndName(ownerId: Long, name: String): Int
 
-
     @Query("SELECT * FROM pets WHERE ownerId = :ownerId ORDER BY name COLLATE NOCASE")
     fun observeByOwner(ownerId: Long): Flow<List<Pet>>
 
@@ -45,7 +42,7 @@ interface PetDao {
 
     @Query(
         """
-        SELECT pets.*, users.name AS ownerName
+        SELECT pets.*, users.fullName AS ownerName
         FROM pets
         INNER JOIN users ON users.id = pets.ownerId
         ORDER BY pets.name COLLATE NOCASE
@@ -56,9 +53,8 @@ interface PetDao {
     @Query("SELECT COUNT(*) FROM pets")
     fun observeCount(): Flow<Int>
 
-    @Query("SELECT id, name FROM users WHERE role = 'OWNER' ORDER BY name COLLATE NOCASE")
+    @Query("SELECT id, fullName AS name FROM users WHERE role = 'OWNER' ORDER BY fullName COLLATE NOCASE")
     suspend fun getOwnerOptions(): List<OwnerOption>
-
 
     @Query("UPDATE pets SET vaccinesUpToDate = :upToDate WHERE id = :petId")
     suspend fun updateVaccinesUpToDate(petId: Long, upToDate: Boolean)

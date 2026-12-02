@@ -9,7 +9,6 @@ object ValidationUtils {
 
     private val EMAIL_REGEX = Regex("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")
 
-
     fun validateEmail(email: String): String? = when {
         email.isBlank() -> "Email is required"
         !EMAIL_REGEX.matches(email.trim()) -> "Enter a valid email"
@@ -40,7 +39,6 @@ object ValidationUtils {
         return if (digits.length in 7..15) null else "Enter a valid phone number"
     }
 
-
     fun validatePetName(name: String): String? = when {
         name.isBlank() -> "Pet name is required"
         name.trim().length > 30 -> "Pet name is too long"
@@ -63,6 +61,7 @@ object ValidationUtils {
         val value = weight.trim().toDoubleOrNull() ?: return "Enter a valid weight"
         return if (value > 0 && value <= MAX_PET_WEIGHT_KG) null else "Weight must be between 0 and ${MAX_PET_WEIGHT_KG.toInt()} kg"
     }
+
     fun validateMicrochip(chip: String): String? {
         if (chip.isBlank()) return null
         val trimmed = chip.trim()
@@ -71,8 +70,10 @@ object ValidationUtils {
     }
 }
 
-
 object PetOptions {
     val species = listOf("Dog", "Cat", "Bird", "Other")
     val sexes = listOf("Male", "Female")
 }
+
+// error con un mensaje listo para mostrar en pantalla
+class AppException(message: String) : Exception(message)

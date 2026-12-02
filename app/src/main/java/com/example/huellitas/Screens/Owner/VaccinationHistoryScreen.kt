@@ -21,7 +21,7 @@ import com.vetclinic.app.ui.components.*
 import com.vetclinic.app.ui.theme.VetColors
 
 
-private data class VaccineHistoryEntry(
+data class VaccineHistoryEntry(
     val name: String,
     val appliedOn: String,
     val nextDue: String,
@@ -46,10 +46,11 @@ private val sampleVaccineHistories = mapOf(
 @Composable
 fun VaccinationHistoryScreen(
     petName: String = "Charlie",
+    entries: List<VaccineHistoryEntry>? = null,
     onBack: () -> Unit = {},
     onBookAppointment: () -> Unit = {}
 ) {
-    val vaccines = sampleVaccineHistories[petName] ?: emptyList()
+    val vaccines = entries ?: sampleVaccineHistories[petName] ?: emptyList()
     val pending = vaccines.filter { !it.applied }
     val upToDate = vaccines.filter { it.applied }
     val progress = if (vaccines.isEmpty()) 0f else upToDate.size.toFloat() / vaccines.size

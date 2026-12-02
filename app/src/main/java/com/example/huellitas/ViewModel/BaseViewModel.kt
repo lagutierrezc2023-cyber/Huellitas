@@ -1,9 +1,12 @@
-package com.vetclinic.app.viewmodel
+package com.example.huellitas.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**
@@ -39,4 +42,8 @@ open class BaseViewModel : ViewModel() {
     fun clearError() {
         _error.value = null
     }
+
+    // convierte un Flow de la base de datos en StateFlow para la pantalla
+    protected fun <T> Flow<T>.asState(initial: T): StateFlow<T> =
+        stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), initial)
 }

@@ -35,7 +35,7 @@ interface VaccinationDao {
         SELECT pets.id FROM pets
         INNER JOIN users ON users.id = pets.ownerId
         WHERE pets.name = :petName COLLATE NOCASE
-        AND (:ownerName = '' OR users.name = :ownerName)
+        AND (:ownerName = '' OR users.fullName = :ownerName)
         LIMIT 1
         """
     )

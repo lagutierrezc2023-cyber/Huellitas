@@ -8,7 +8,10 @@ import com.example.huellitas.data.model.PetWithOwner
 import com.example.huellitas.data.session.SessionManager
 import com.example.huellitas.utils.ValidationUtils
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 
 data class PetInput(
     val name: String,
@@ -28,18 +31,25 @@ class PetRepository(
     private val session: SessionManager
 ) {
 
-    private fun currentUserId(): Long = session.userId
+    private fun currentUserId(): Long = session.currentUserId
 
-    fun observeMyPets(): Flow<List<Pet>> = petDao.observeByOwner(currentUserId())
+    // se actualiza solo cuando cambia el usuario que inicio sesion
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun observeMyPets(): Flow<List<Pet>> = session.session.flatMapLatest { s ->
+        if (s == null) flowOf(emptyList()) else petDao.observeByOwner(s.userId)
+    }
 
-    fun observeMyPetByName(name: String): Flow<Pet?> =
-        petDao.observeByOwnerAndName(currentUserId(), name)
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun observeMyPetByName(name: String): Flow<Pet?> = session.session.flatMapLatest { s ->
+        if (s == null) flowOf(null) else petDao.observeByOwnerAndName(s.userId, name)
+    }
 
     fun observePatients(): Flow<List<PetWithOwner>> = petDao.observeAllWithOwner()
 
     suspend fun getOwnerOptions(): List<OwnerOption> = petDao.getOwnerOptions()
 
     suspend fun getPet(petId: Long): Pet? = petDao.getById(petId)
+
     suspend fun addMyPet(input: PetInput): Result<Long> {
         val ownerId = currentUserId()
         if (ownerId <= 0) return Result.failure(IllegalStateException("No active session"))
@@ -52,7 +62,6 @@ class PetRepository(
     suspend fun updatePet(pet: Pet): Result<Unit> = safely { petDao.update(pet) }
 
     suspend fun deletePet(pet: Pet): Result<Unit> = safely { petDao.delete(pet) }
-
 
     private suspend fun createPet(ownerId: Long, input: PetInput): Result<Long> {
         validate(input)?.let { return Result.failure(IllegalArgumentException(it)) }

@@ -39,12 +39,20 @@ private val sampleReminders = listOf(
 @Composable
 fun HomeScreen(
     userName: String = "Sarah Johnson",
+    pets: List<String> = samplePets,
     onNotificationsClick: () -> Unit = {},
     onPetClick: (String) -> Unit = {},
     onAddPet: () -> Unit = {},
     onBookAppointment: () -> Unit = {},
     onNavigate: (Int) -> Unit = {}
 ) {
+    // iniciales del usuario para el circulito
+    val initials = userName
+        .split(" ")
+        .filter { it.isNotBlank() }
+        .take(2)
+        .joinToString("") { it.first().uppercase() }
+
     Scaffold(
         containerColor = VetColors.Background,
         bottomBar = { VetBottomBar(items = ownerNavItems, selectedIndex = 0, onSelect = onNavigate) }
@@ -73,13 +81,13 @@ fun HomeScreen(
                     Icon(Icons.Outlined.Notifications, contentDescription = "Notifications", tint = Color.White)
                 }
                 Spacer(Modifier.width(10.dp))
-                InitialsAvatar(initials = "SJ")
+                InitialsAvatar(initials = initials.ifBlank { "?" })
             }
 
             // Mis mascotas
             SectionTitle("My pets", Modifier.padding(top = 6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                samplePets.forEach { pet ->
+                pets.take(3).forEach { pet ->
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center,

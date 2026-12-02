@@ -24,7 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.vetclinic.app.data.entity.Notification
+import com.example.huellitas.data.entity.Notification
 import com.vetclinic.app.ui.components.ScreenHeader
 import com.vetclinic.app.ui.components.SectionLabel
 import com.vetclinic.app.ui.theme.VetColors

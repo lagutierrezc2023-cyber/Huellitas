@@ -39,10 +39,10 @@ class AppContainer(context: Context) {
     val authRepository = AuthRepository(db.userDao(), session)
     val ownerRepository = OwnerRepository(db.userDao())
     val petRepository = PetRepository(db.petDao(), db.userDao(), session)
-    val appointmentRepository = AppointmentRepository(db.appointmentDao(), db.petDao(), db.notificationDao(), session)
+    val appointmentRepository = AppointmentRepository(db.appointmentDao())
     val medicalRecordRepository = MedicalRecordRepository(
         db.medicalRecordDao(), db.petDao(), db.appointmentDao(), db.notificationDao(), session
     )
     val vaccinationRepository = VaccinationRepository(db.vaccinationDao(), db.petDao(), db.notificationDao(), session)
-    val notificationRepository = NotificationRepository(db.notificationDao(), session)
+    val notificationRepository = NotificationRepository(db.notificationDao())
 }

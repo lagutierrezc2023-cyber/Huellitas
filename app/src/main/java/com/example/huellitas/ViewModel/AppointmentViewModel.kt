@@ -1,9 +1,9 @@
-package com.vetclinic.app.viewmodel
+package com.example.huellitas.viewmodel
 
 import androidx.lifecycle.viewModelScope
-import com.vetclinic.app.data.entity.Appointment
-import com.vetclinic.app.repository.AppointmentRepository
-import com.vetclinic.app.repository.NotificationRepository
+import com.example.huellitas.data.entity.Appointment
+import com.example.huellitas.repository.AppointmentRepository
+import com.example.huellitas.repository.NotificationRepository
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

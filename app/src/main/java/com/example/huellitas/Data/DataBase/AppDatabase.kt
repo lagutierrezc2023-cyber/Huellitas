@@ -6,26 +6,25 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import com.example.huellitas.data.dao.AppointmentDao
 import com.example.huellitas.data.dao.MedicalRecordDao
-import com.example.huellitas.data.dao.NotificationDao
 import com.example.huellitas.data.dao.PetDao
 import com.example.huellitas.data.dao.UserDao
 import com.example.huellitas.data.dao.VaccinationDao
-import com.example.huellitas.data.entity.AppointmentEntity
-import com.example.huellitas.data.entity.MedicalRecordEntity
-import com.example.huellitas.data.entity.NotificationEntity
-import com.example.huellitas.data.entity.PetEntity
+import com.example.huellitas.data.entity.Appointment
+import com.example.huellitas.data.entity.MedicalRecord
+import com.example.huellitas.data.entity.Notification
+import com.example.huellitas.data.entity.Pet
 import com.example.huellitas.data.entity.UserEntity
-import com.example.huellitas.data.entity.VaccinationEntity
+import com.example.huellitas.data.entity.Vaccination
+import com.example.huellitas.data.dao.NotificationDao
 
-// si cambian alguna tabla hay que subir la version
 @Database(
     entities = [
         UserEntity::class,
-        PetEntity::class,
-        AppointmentEntity::class,
-        MedicalRecordEntity::class,
-        VaccinationEntity::class,
-        NotificationEntity::class
+        Pet::class,
+        Appointment::class,
+        MedicalRecord::class,
+        Vaccination::class,
+        Notification::class
     ],
     version = 1,
     exportSchema = false

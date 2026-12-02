@@ -1,10 +1,10 @@
-package com.vetclinic.app.data.dao
+package com.example.huellitas.data.dao
 
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
-import com.vetclinic.app.data.entity.Appointment
+import com.example.huellitas.data.entity.Appointment
 import kotlinx.coroutines.flow.Flow
 
 @Dao

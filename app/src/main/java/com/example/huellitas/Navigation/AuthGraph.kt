@@ -9,9 +9,8 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.example.huellitas.data.entity.UserRole
-import com.example.huellitas.viewmodel.AppViewModelProvider
 import com.example.huellitas.viewmodel.AuthViewModel
-import com.example.huellitas.viewmodel.PetViewModel
+import com.example.huellitas.viewmodel.rememberViewModelFactory
 import com.vetclinic.app.ui.screens.auth.ForgotPasswordScreen
 import com.vetclinic.app.ui.screens.auth.LoginScreen
 import com.vetclinic.app.ui.screens.auth.RegisterOwnerScreen
@@ -25,7 +24,7 @@ import com.vetclinic.app.ui.screens.veterinary.OwnerSummary
 fun NavGraphBuilder.authGraph(navController: NavHostController) {
 
     composable(Routes.SPLASH) {
-        val vm: AuthViewModel = viewModel(factory = AppViewModelProvider.Factory)
+        val vm: AuthViewModel = viewModel(factory = rememberViewModelFactory())
         SplashScreen(
             onFinished = {
                 // si ya habia sesion entra directo
@@ -42,8 +41,8 @@ fun NavGraphBuilder.authGraph(navController: NavHostController) {
     }
 
     composable(Routes.LOGIN) {
-        val vm: AuthViewModel = viewModel(factory = AppViewModelProvider.Factory)
-        val error by vm.message.collectAsStateWithLifecycle()
+        val vm: AuthViewModel = viewModel(factory = rememberViewModelFactory())
+        val error by vm.error.collectAsStateWithLifecycle()
 
         LoginScreen(
             errorMessage = error,
@@ -61,8 +60,8 @@ fun NavGraphBuilder.authGraph(navController: NavHostController) {
     }
 
     composable(Routes.REGISTER_OWNER) {
-        val vm: AuthViewModel = viewModel(factory = AppViewModelProvider.Factory)
-        val error by vm.message.collectAsStateWithLifecycle()
+        val vm: AuthViewModel = viewModel(factory = rememberViewModelFactory())
+        val error by vm.error.collectAsStateWithLifecycle()
 
         RegisterOwnerScreen(
             externalError = error,
@@ -93,7 +92,7 @@ fun NavGraphBuilder.authGraph(navController: NavHostController) {
             defaultValue = false
         })
     ) { entry ->
-        val vm: AuthViewModel = viewModel(factory = AppViewModelProvider.Factory)
+        val vm: AuthViewModel = viewModel(factory = rememberViewModelFactory())
         val user by vm.currentUser.collectAsStateWithLifecycle()
         val isVet = entry.arguments?.getBoolean("isVet") ?: false
 
@@ -115,7 +114,7 @@ fun NavGraphBuilder.authGraph(navController: NavHostController) {
     }
 
     composable(Routes.SETTINGS) {
-        val vm: AuthViewModel = viewModel(factory = AppViewModelProvider.Factory)
+        val vm: AuthViewModel = viewModel(factory = rememberViewModelFactory())
         val user by vm.currentUser.collectAsStateWithLifecycle()
 
         SettingsScreen(
@@ -130,9 +129,8 @@ fun NavGraphBuilder.authGraph(navController: NavHostController) {
         )
     }
 
-    // la lista de dueños viene de PetViewModel (de juju)
     composable(Routes.OWNER_LIST) {
-        val vm: PetViewModel = viewModel(factory = AppViewModelProvider.Factory)
+        val vm: AuthViewModel = viewModel(factory = rememberViewModelFactory())
         val owners by vm.owners.collectAsStateWithLifecycle()
 
         OwnerListScreen(

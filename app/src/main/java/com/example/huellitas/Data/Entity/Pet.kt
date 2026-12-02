@@ -9,7 +9,7 @@ import androidx.room.PrimaryKey
     tableName = "pets",
     foreignKeys = [
         ForeignKey(
-            entity = User::class,
+            entity = UserEntity::class,
             parentColumns = ["id"],
             childColumns = ["ownerId"],
             onDelete = ForeignKey.CASCADE

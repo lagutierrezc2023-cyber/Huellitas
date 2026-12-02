@@ -22,8 +22,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.vetclinic.app.data.entity.Appointment
-import com.vetclinic.app.data.entity.minutesOfDay
+import com.example.huellitas.data.entity.Appointment
+import com.example.huellitas.data.entity.minutesOfDay
 import com.vetclinic.app.ui.components.*
 import com.vetclinic.app.ui.theme.VetColors
 import java.text.SimpleDateFormat

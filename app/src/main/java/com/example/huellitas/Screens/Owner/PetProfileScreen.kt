@@ -25,7 +25,7 @@ import com.vetclinic.app.ui.components.*
 import com.vetclinic.app.ui.theme.VetColors
 
 // Modelo temporal para la vista (luego se reemplaza por la entidad de Room)
-private data class PetProfileDetail(
+data class PetProfileDetail(
     val species: String,
     val breed: String,
     val age: String,
@@ -44,12 +44,13 @@ private val samplePetDetails = mapOf(
 @Composable
 fun PetProfileScreen(
     petName: String = "Charlie",
+    detail: PetProfileDetail? = null,
     onBack: () -> Unit = {},
     onVaccinationHistory: () -> Unit = {},
     onMedicalHistory: () -> Unit = {},
     onBookAppointment: () -> Unit = {}
 ) {
-    val pet = samplePetDetails[petName]
+    val pet = detail ?: samplePetDetails[petName]
         ?: PetProfileDetail("Dog", "Mixed breed", "—", "—", "—", "—", true)
 
     Column(

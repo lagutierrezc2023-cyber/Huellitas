@@ -1,7 +1,7 @@
-package com.vetclinic.app.repository
+package com.example.huellitas.repository
 
-import com.vetclinic.app.data.dao.AppointmentDao
-import com.vetclinic.app.data.entity.Appointment
+import com.example.huellitas.data.dao.AppointmentDao
+import com.example.huellitas.data.entity.Appointment
 import kotlinx.coroutines.flow.Flow
 
 class AppointmentRepository(private val appointmentDao: AppointmentDao) {
