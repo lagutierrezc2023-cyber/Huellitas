@@ -25,7 +25,7 @@ import com.vetclinic.app.ui.components.ScreenHeader
 import com.vetclinic.app.ui.components.VetTextField
 import com.vetclinic.app.ui.theme.VetColors
 
-// Modelo temporal para la vista (luego se reemplaza por la entidad de Room)
+
 data class OwnerSummary(
     val name: String,
     val email: String,

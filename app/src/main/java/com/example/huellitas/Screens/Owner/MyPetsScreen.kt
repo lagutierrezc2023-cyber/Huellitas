@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.sp
 import com.vetclinic.app.ui.components.*
 import com.vetclinic.app.ui.theme.VetColors
 
-// // Modelo temporal para la vista
+
 data class OwnerPet(
     val name: String,
     val species: String,

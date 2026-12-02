@@ -25,7 +25,7 @@ import androidx.compose.ui.unit.sp
 import com.vetclinic.app.ui.components.*
 import com.vetclinic.app.ui.theme.VetColors
 
-// Datos que se envían al guardar
+
 data class AddPetForm(
     val name: String,
     val species: String,
